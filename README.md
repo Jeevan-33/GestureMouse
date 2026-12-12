@@ -1,124 +1,30 @@
-# GestureMouse – Advanced AI Virtual Mouse
+# 🖱️ GestureMouse – Advanced AI Virtual Mouse
 
-Control your Windows mouse with hand gestures through a webcam. GestureMouse
-tracks 21 hand landmarks with the **MediaPipe Hand Landmarker (Tasks API)**,
-turns them into debounced gestures, and drives the mouse with **PyAutoGUI**.
-Built with Python, OpenCV, MediaPipe, PyAutoGUI and NumPy.
+Control your computer using simple hand gestures! GestureMouse is an AI-powered virtual mouse built with Python, OpenCV, and MediaPipe. It uses real-time hand tracking and gesture recognition to perform mouse operations without requiring a physical mouse.
 
-## Features
+## ✨ Features
 
-- Cursor movement with the index fingertip (exponential smoothing, screen-edge clamping)
-- Left-click, **double-click**, right-click
-- **Scroll** with two fingers (adjustable sensitivity, jitter filtering)
-- **Drag and drop** with a held thumb + ring pinch
-- **Pause / resume** with open palm / fist
-- Pinch distances normalised by palm size, finger detection that works when the hand is tilted
-- Gesture debouncing, pinch hysteresis and conflict rules so gestures don't trigger each other
-- Camera overlay: landmarks, gesture, action, FPS, ACTIVE/PAUSED badge, click/drag/scroll feedback
-- `--test` mode that shows gestures without moving your mouse
-- Safe cleanup: mouse button always released on exit, error, or lost hand; PyAutoGUI failsafe on
+- 🖐️ **Hand Tracking:** Detects and tracks hand landmarks in real time using MediaPipe.
+- 🎯 **Cursor Movement:** Move the mouse cursor using your index finger.
+- 👆 **Left Click:** Perform a left click using a thumb and index finger pinch.
+- 👌 **Double Click:** Double-click using two quick, separate pinch gestures.
+- 🤏 **Right Click:** Perform a right click using a thumb and middle finger pinch.
+- 🖱️ **Drag and Drop:** Hold a thumb and ring finger pinch to drag objects.
+- 📜 **Scrolling:** Scroll using the index and middle fingers.
+- ⏸️ **Pause and Resume:** Pause gesture controls with an open palm and resume with a fist.
+- ⚡ **Real-Time Processing:** Uses webcam input for live gesture recognition.
 
-## Gesture controls
+## 🛠️ Technologies Used
 
-| Gesture | Action |
+| Technology | Purpose |
 |---|---|
-| Index finger only | Move cursor |
-| Thumb + index pinch once | Left-click |
-| Thumb + index pinch twice (quickly) | Double-click |
-| Thumb + middle pinch | Right-click |
-| Index + middle fingers up (others folded) | Scroll: move hand up = scroll up, down = scroll down |
-| Thumb + ring pinch, held (pinky out) | Drag (button held, cursor follows index fingertip) |
-| Release the ring pinch | Drop |
-| Open palm (hold ~0.3 s) | Pause |
-| Fist (hold ~0.3 s) | Resume |
+| Python | Core programming language |
+| OpenCV | Webcam access and image processing |
+| MediaPipe | Hand tracking and landmark detection |
+| NumPy | Numerical operations |
+| PyAutoGUI | Mouse automation and control |
 
-Notes: a single click fires after the double-click window (`DOUBLE_CLICK_INTERVAL`)
-so the app can tell one pinch from two; the cursor holds still during that
-moment so the click lands where you pinched. Click, scroll and drag are all
-ignored while paused.
-
-## Installation (Windows, PowerShell)
-
-```powershell
-cd C:\Users\jeevan\Documents\GestureMouse
-python -m venv venv                # skip if venv already exists
-.\venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-```
-
-If PowerShell blocks activation, run once:
-`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, or skip activation and call
-`.\venv\Scripts\python.exe` directly.
-
-### Download the MediaPipe model
-
-```powershell
-python download_model.py
-```
-
-This saves `models/hand_landmarker.task` (skipped if it already exists).
-
-## Run
-
-```powershell
-python main.py            # real mouse control
-python main.py --test     # gesture testing, mouse is NOT moved
-```
-
-Press **Q** in the camera window to quit (**H** hides/shows the help panel).
-
-## Testing
-
-Offline logic tests (no webcam needed):
-
-```powershell
-python -m unittest discover -s tests -v
-```
-
-Manual gesture tests (use `python main.py --test` first, then normal mode):
-
-1. **Move** – raise only your index finger; the cursor follows the fingertip.
-2. **Left-click** – pinch thumb + index once, release; one click fires about half a second later.
-3. **Double-click** – pinch, release, pinch again within the interval; "DOUBLE CLICK" appears.
-4. **Right-click** – pinch thumb + middle finger.
-5. **Scroll** – raise index + middle, fold the other two, move the hand up/down slowly over a long page.
-6. **Drag** – keep the pinky out, hold thumb + ring pinch ~0.2 s ("DRAG START"), move your hand, release to drop.
-7. **Pause** – show an open palm until the badge turns red PAUSED; move and pinch – nothing happens.
-8. **Resume** – make a fist until the badge turns green ACTIVE.
-9. **Safety** – start a drag, then pull your hand out of view or press Q: the button is released.
-
-## Configuration
-
-Everything adjustable is in `config.py`: camera index/resolution, detection
-confidence, cursor smoothing, pinch thresholds, click cooldown, double-click
-interval, scroll sensitivity/amount/direction, and confirmation frames.
-
-## Troubleshooting
-
-| Problem | Fix |
-|---|---|
-| "Could not open webcam" | Close Zoom/Teams/Camera app; try `CAMERA_INDEX = 1`; set `CAMERA_BACKEND_DSHOW = False` |
-| "MediaPipe model not found" | Run `python download_model.py` from the project folder |
-| Cursor too jumpy / too slow | Raise / lower `MOUSE_SMOOTHING` |
-| Hard to reach screen edges | Increase `CURSOR_FRAME_MARGIN` |
-| Clicks don't register | Raise `PINCH_THRESHOLD` (e.g. 0.35); make sure your hand is well lit |
-| Accidental clicks | Lower `PINCH_THRESHOLD`; raise `CLICK_CONFIRM_FRAMES` |
-| Double-click is a single click | Raise `DOUBLE_CLICK_INTERVAL` |
-| Scrolls too fast / slow | Raise / lower `SCROLL_SENSITIVITY`, or change `SCROLL_AMOUNT` |
-| Scroll direction feels backwards | Set `SCROLL_DIRECTION = -1` |
-| Pauses by accident | Raise `PAUSE_CONFIRM_FRAMES` |
-| Drag doesn't start | Keep the pinky extended; hold the pinch a bit longer or lower `DRAG_CONFIRM_FRAMES` |
-| Low FPS | Better lighting, lower `CAMERA_WIDTH/HEIGHT` |
-| Program stops when cursor hits top-left corner | That is the PyAutoGUI failsafe working as intended |
-
-## Safety
-
-- **Emergency stop:** throw the real mouse to the **top-left corner** – PyAutoGUI aborts and the app releases any held button.
-- Press **Q** (camera window focused) or **Ctrl+C** in the terminal.
-- Try `--test` mode first when tuning gestures.
-- Make an open palm to pause before you walk away or use the real mouse.
-
-## Project structure
+## 📂 Project Structure
 
 ```text
 GestureMouse/
@@ -137,8 +43,139 @@ GestureMouse/
 └── README.md
 ```
 
-## Known limitations
+## ⚙️ Installation and Setup
 
-- Needs good, even lighting; one hand only.
-- Thumb + ring pinch needs the pinky out so it isn't confused with a fist.
-- Webcam behaviour depends on your camera and lighting; tune thresholds in `config.py`.
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/GestureMouse.git
+```
+
+### 2. Navigate to the project directory
+
+```bash
+cd GestureMouse
+```
+
+### 3. Create a virtual environment
+
+```bash
+python -m venv venv
+```
+
+### 4. Activate the virtual environment
+
+**Windows PowerShell:**
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+### 5. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 6. Download the MediaPipe hand landmark model
+
+Make sure the MediaPipe Hand Landmarker model is available at:
+
+```text
+models/hand_landmarker.task
+```
+
+If the model is not included in the repository, download the official model from the [MediaPipe Hand Landmarker documentation](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker).
+
+### 7. Run the application
+
+```bash
+python main.py
+```
+
+Allow webcam access when prompted.
+
+## 🖐️ Gesture Controls
+
+| Hand Gesture | Action |
+|---|---|
+| Move index finger | Move cursor |
+| Thumb + index pinch | Left click |
+| Two quick thumb + index pinches | Double click |
+| Thumb + middle finger pinch | Right click |
+| Thumb + ring finger pinch | Drag and drop |
+| Index + middle fingers | Scroll |
+| Open palm | Pause controls |
+| Closed fist | Resume controls |
+
+*Gesture thresholds and behavior may be adjusted in `config.py` and the gesture recognition module.*
+
+## 🧠 How It Works
+
+GestureMouse follows a simple computer vision pipeline:
+
+1. **Webcam Input:** OpenCV captures live video from the webcam.
+2. **Hand Detection:** MediaPipe detects the hand and identifies 21 hand landmarks.
+3. **Gesture Recognition:** The landmark positions are analyzed to identify hand gestures.
+4. **Mouse Control:** PyAutoGUI translates recognized gestures into mouse operations.
+5. **Real-Time Feedback:** OpenCV displays the camera feed and tracking information.
+
+### System Workflow
+
+```text
+Webcam
+   |
+   v
+OpenCV Video Capture
+   |
+   v
+MediaPipe Hand Tracking
+   |
+   v
+21 Hand Landmarks
+   |
+   v
+Gesture Recognition
+   |
+   v
+Mouse Controller
+   |
+   v
+Cursor / Click / Scroll / Drag
+```
+
+## 🔮 Future Improvements
+
+- Support for both hands.
+- Custom gesture configuration.
+- Improved gesture recognition accuracy.
+- Machine learning-based gesture classification.
+- GUI for changing mouse settings.
+- Gesture-based keyboard shortcuts.
+- Performance optimization for low-end systems.
+
+## ⚠️ Safety Notes
+
+- Use the application in a clear desktop environment while testing.
+- Keep your hand visible to the webcam.
+- Press `Q` to exit the application.
+- PyAutoGUI's failsafe is enabled; moving the cursor to the top-left screen corner can trigger it.
+- Be careful when testing drag-and-drop because the application controls your actual mouse.
+
+## 🎓 Project Information
+
+**Project Name:** GestureMouse – Advanced AI Virtual Mouse  
+**Domain:** Artificial Intelligence / Machine Learning / Computer Vision  
+**Language:** Python
+
+This project demonstrates how computer vision and hand gesture recognition can be used to create a touchless human-computer interaction system.
+
+## 👨‍💻 Author
+
+**JEEVAN AE**
+
+If you find this project interesting, consider giving the repository a ⭐ on GitHub!
+
+---
+
+*Built with Python, OpenCV, MediaPipe, and a little bit of hand magic!* ✨
